@@ -1,0 +1,100 @@
+<resources>
+    <string name="app_name">Detox Quest</string>
+    <string name="created_by_indian">Created by Indian</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_squad">Squad</string>
+    <string name="nav_focus">Focus</string>
+    <string name="nav_ranks">Ranks</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Auth & Biometrics -->
+    <string name="auth_title">Detox Quest</string>
+    <string name="auth_subtitle">Turn screen-free discipline into a squad quest. Beat doomscrolling together.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_google_note">Uses secure Google Sign-In for cloud squad sync, majority votes, and global rankings.</string>
+    <string name="auth_preview_mode">Inspect App (Test Preview)</string>
+    <string name="biometric_lock_title">Unlock Detox Quest</string>
+    <string name="biometric_lock_subtitle">Verify your identity to access your squad and detox progress.</string>
+    <string name="biometric_unlock_button">Unlock with Biometrics</string>
+    <string name="biometric_use_device_pin">Use Device Credentials</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_title">Build Your Detox Profile</string>
+    <string name="onboarding_subtitle">Set your daily routine baseline so we can track weekly screen-time improvements.</string>
+    <string name="onboarding_username_label">Quest Handle</string>
+    <string name="onboarding_avatar_label">Choose Avatar</string>
+    <string name="onboarding_baseline_label">Current Daily Screen Time Avg</string>
+    <string name="onboarding_focus_goal_label">Daily Focus Target</string>
+    <string name="onboarding_primary_goal_label">Primary Habit Focus</string>
+    <string name="onboarding_usage_title">Usage Access Permission</string>
+    <string name="onboarding_usage_desc">Allows DetoxQuest to measure daily screen time vs. your 2h limit and flag doomscrolling apps.</string>
+    <string name="onboarding_grant_usage">Grant Usage Access</string>
+    <string name="onboarding_usage_granted">Usage Access Granted</string>
+    <string name="onboarding_notif_title">Daily Goal &amp; Vote Alerts</string>
+    <string name="onboarding_notif_desc">Receive reminders for daily habits and real-time alerts when squad votes open.</string>
+    <string name="onboarding_grant_notif">Enable Notifications</string>
+    <string name="onboarding_finish">Enter Detox Quest</string>
+
+    <!-- Home Dashboard -->
+    <string name="home_greeting">Daily Detox Pulse</string>
+    <string name="home_screen_time_title">Daily Screen Time</string>
+    <string name="home_limit_label">2h (120m) Limit</string>
+    <string name="home_doomscroll_alert">Doomscrolling Flagged</string>
+    <string name="home_doomscroll_clear">Low Distraction Zone</string>
+    <string name="home_penalty_banner">2-hour limit exceeded! -20 pts auto-deducted &amp; logged to Squad.</string>
+    <string name="home_appeal_educational">Appeal (Educational Use)</string>
+    <string name="home_active_quests">Active Quests</string>
+    <string name="home_no_squad_title">Join or Create a Squad</string>
+    <string name="home_no_squad_desc">Team up with up to 10 friends, vote on quests, and climb the global leaderboard.</string>
+    <string name="home_go_to_squad">Open Squad Hub</string>
+    <string name="home_usage_needed">Grant Usage Access to track live app screen time &amp; doomscrolling.</string>
+
+    <!-- Squad & Voting Hub -->
+    <string name="squad_tab_votes">Votes &amp; Appeals</string>
+    <string name="squad_tab_chat">Squad Chat</string>
+    <string name="squad_tab_members">Members</string>
+    <string name="squad_create_title">Create a Squad</string>
+    <string name="squad_join_title">Join via Invite Code</string>
+    <string name="squad_invite_code">Invite Code</string>
+    <string name="squad_propose_quest">Propose Quest</string>
+    <string name="squad_new_appeal">New Appeal / Vote</string>
+    <string name="squad_advance_cycle">Advance Weekly Cycle</string>
+    <string name="squad_majority_rule">Strict majority (&gt;50%) required. 50-50 ties are dropped.</string>
+    <string name="squad_approve">Approve</string>
+    <string name="squad_reject">Reject</string>
+    <string name="squad_add_statement">Add supporting statement…</string>
+    <string name="squad_send_message">Motivate your squad…</string>
+
+    <!-- Focus Timer -->
+    <string name="focus_title">Deep Focus Studio</string>
+    <string name="focus_subtitle">Stay screen-free during study sessions to earn bonus squad points.</string>
+    <string name="focus_start">Start Focus</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_resume">Resume</string>
+    <string name="focus_complete_now">Finish &amp; Claim</string>
+    <string name="focus_reset">Reset</string>
+
+    <!-- Leaderboards & Weekly Analysis -->
+    <string name="ranks_my_squad">My Squad</string>
+    <string name="ranks_global_squads">Global Squads</string>
+    <string name="ranks_weekly_analysis">Weekly Progress Analysis</string>
+    <string name="ranks_send_report">Send Weekly Report</string>
+    <string name="ranks_share_whatsapp">Share via WhatsApp</string>
+    <string name="ranks_export_pdf">Export &amp; Share PDF</string>
+
+    <!-- Profile & Settings -->
+    <string name="profile_points">Total Points</string>
+    <string name="profile_streak">Detox Streak</string>
+    <string name="profile_badges">Badges</string>
+    <string name="settings_title">Preferences &amp; Security</string>
+    <string name="settings_dark_mode">Appearance</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_biometric">Biometric App Lock</string>
+    <string name="settings_notifications">Notification Preferences</string>
+    <string name="settings_daily_reminder">Daily Habit Reminder</string>
+    <string name="settings_vote_alerts">Squad Vote &amp; Appeal Alerts</string>
+    <string name="settings_doomscroll_alerts">Doomscroll Threshold Alerts</string>
+    <string name="settings_sign_out">Sign Out</string>
+</resources>

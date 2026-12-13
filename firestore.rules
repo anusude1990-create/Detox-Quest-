@@ -1,0 +1,575 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default-deny all unspecified paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestampField(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidMemberUidsList(list) {
+      return list is list &&
+             list.size() >= 1 &&
+             list.size() <= 10 &&
+             list[0] is string;
+    }
+
+    // --- Entity Validation Helpers ---
+    function isValidUserProfile(data, userId) {
+      return data.userId == userId &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 30 &&
+             data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 40 &&
+             (!('squadId' in data) || (data.squadId is string && data.squadId.size() >= 1 && data.squadId.size() <= 128)) &&
+             data.points is int && data.points >= -10000 && data.points <= 1000000 &&
+             data.weeklyPoints is int && data.weeklyPoints >= -10000 && data.weeklyPoints <= 1000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             data.baselineScreenMinutes is int && data.baselineScreenMinutes >= 0 && data.baselineScreenMinutes <= 1440 &&
+             data.dailyFocusGoalMinutes is int && data.dailyFocusGoalMinutes >= 5 && data.dailyFocusGoalMinutes <= 720 &&
+             data.primaryGoal in ['STUDY', 'FITNESS', 'MINDFULNESS', 'SLEEP'] &&
+             data.todayScreenMinutes is int && data.todayScreenMinutes >= 0 && data.todayScreenMinutes <= 1440 &&
+             data.todayDoomscrollMinutes is int && data.todayDoomscrollMinutes >= 0 && data.todayDoomscrollMinutes <= 1440 &&
+             data.lastPenaltyDate is string && data.lastPenaltyDate.size() <= 20 &&
+             data.weeklyScreenMinutes is list && data.weeklyScreenMinutes.size() <= 7 &&
+             (data.weeklyScreenMinutes.size() == 0 || data.weeklyScreenMinutes[0] is int) &&
+             data.badges is list && data.badges.size() <= 20 &&
+             (data.badges.size() == 0 || data.badges[0] is string) &&
+             data.onboardingCompleted is bool;
+    }
+
+    function isValidDailyScreenLog(data, userId, dateKey) {
+      return data.dateKey == dateKey &&
+             data.userId == userId &&
+             data.totalMinutes is int && data.totalMinutes >= 0 && data.totalMinutes <= 1440 &&
+             data.doomscrollMinutes is int && data.doomscrollMinutes >= 0 && data.doomscrollMinutes <= 1440 &&
+             data.focusMinutes is int && data.focusMinutes >= 0 && data.focusMinutes <= 1440 &&
+             data.questsCompleted is int && data.questsCompleted >= 0 && data.questsCompleted <= 100 &&
+             data.penalized is bool &&
+             data.topApps is list && data.topApps.size() <= 5 &&
+             (data.topApps.size() == 0 || data.topApps[0] is string);
+    }
+
+    function isValidSquad(data) {
+      return data.name is string && data.name.size() >= 2 && data.name.size() <= 40 &&
+             data.inviteCode is string && data.inviteCode.size() == 6 && data.inviteCode.matches('^[A-Z0-9]+$') &&
+             data.leaderUid is string && data.leaderUid.size() >= 1 && data.leaderUid.size() <= 128 &&
+             isValidMemberUidsList(data.memberUids) &&
+             data.leaderUid in data.memberUids &&
+             data.memberCount is int && data.memberCount == data.memberUids.size() && data.memberCount <= 10 &&
+             data.totalPoints is int && data.totalPoints >= -100000 && data.totalPoints <= 10000000 &&
+             data.weeklyPoints is int && data.weeklyPoints >= -100000 && data.weeklyPoints <= 10000000 &&
+             data.cycleNumber is int && data.cycleNumber >= 1 && data.cycleNumber <= 10000 &&
+             data.crestId is string && data.crestId.size() >= 1 && data.crestId.size() <= 40;
+    }
+
+    function isValidSquadInvite(data) {
+      return data.squadId is string && isValidId(data.squadId) &&
+             data.squadName is string && data.squadName.size() >= 2 && data.squadName.size() <= 40 &&
+             data.leaderUid is string && data.leaderUid.size() >= 1 && data.leaderUid.size() <= 128 &&
+             data.memberCount is int && data.memberCount >= 1 && data.memberCount <= 10;
+    }
+
+    function isValidLeaderboardSquad(data) {
+      return data.squadName is string && data.squadName.size() >= 2 && data.squadName.size() <= 40 &&
+             data.leaderUid is string && data.leaderUid.size() >= 1 && data.leaderUid.size() <= 128 &&
+             data.memberCount is int && data.memberCount >= 1 && data.memberCount <= 10 &&
+             data.totalPoints is int && data.totalPoints >= -100000 && data.totalPoints <= 10000000 &&
+             data.weeklyPoints is int && data.weeklyPoints >= -100000 && data.weeklyPoints <= 10000000 &&
+             data.cycleNumber is int && data.cycleNumber >= 1 && data.cycleNumber <= 10000 &&
+             data.crestId is string && data.crestId.size() >= 1 && data.crestId.size() <= 40;
+    }
+
+    function isValidSquadMember(data, squadId, memberUid) {
+      return data.userId == memberUid &&
+             data.squadId == squadId &&
+             data.username is string && data.username.size() >= 2 && data.username.size() <= 30 &&
+             data.avatarId is string && data.avatarId.size() >= 1 && data.avatarId.size() <= 40 &&
+             data.role in ['leader', 'member'] &&
+             data.points is int && data.points >= -10000 && data.points <= 1000000 &&
+             data.weeklyPoints is int && data.weeklyPoints >= -10000 && data.weeklyPoints <= 1000000 &&
+             data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+             data.todayScreenMinutes is int && data.todayScreenMinutes >= 0 && data.todayScreenMinutes <= 1440 &&
+             isValidMemberUidsList(data.memberUids) &&
+             memberUid in data.memberUids;
+    }
+
+    function isValidSquadQuest(data, squadId) {
+      return data.squadId == squadId &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.description is string && data.description.size() <= 240 &&
+             data.category in ['STUDY', 'EXERCISE', 'READING', 'MEDITATION', 'OUTDOOR_WALK', 'SCREEN_FREE_SLEEP'] &&
+             data.scope in ['COMMON', 'INDIVIDUAL'] &&
+             (!('assignedUid' in data) || (data.assignedUid is string && data.assignedUid.size() <= 128)) &&
+             (!('assignedName' in data) || (data.assignedName is string && data.assignedName.size() <= 40)) &&
+             data.pointValue is int && data.pointValue >= 5 && data.pointValue <= 200 &&
+             data.durationMinutes is int && data.durationMinutes >= 0 && data.durationMinutes <= 240 &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.completedByUids is list && data.completedByUids.size() <= 10 &&
+             (data.completedByUids.size() == 0 || data.completedByUids[0] is string) &&
+             (!('proofPhotoUri' in data) || (data.proofPhotoUri is string && data.proofPhotoUri.size() <= 500)) &&
+             data.status in ['ACTIVE', 'ARCHIVED'] &&
+             isValidMemberUidsList(data.memberUids);
+    }
+
+    function isValidSquadProposal(data, squadId) {
+      return data.squadId == squadId &&
+             data.type in ['ADD_QUEST', 'APPEAL_PENALTY', 'REMOVE_MEMBER', 'ADJUST_POINTS'] &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+             data.statement is string && data.statement.size() >= 2 && data.statement.size() <= 500 &&
+             data.proposerUid is string && data.proposerUid.size() >= 1 && data.proposerUid.size() <= 128 &&
+             data.proposerName is string && data.proposerName.size() >= 2 && data.proposerName.size() <= 30 &&
+             (!('targetUid' in data) || (data.targetUid is string && data.targetUid.size() <= 128)) &&
+             (!('targetName' in data) || (data.targetName is string && data.targetName.size() <= 40)) &&
+             data.pointsDelta is int && data.pointsDelta >= -200 && data.pointsDelta <= 200 &&
+             (!('questCategory' in data) || data.questCategory in ['STUDY', 'EXERCISE', 'READING', 'MEDITATION', 'OUTDOOR_WALK', 'SCREEN_FREE_SLEEP']) &&
+             (!('questScope' in data) || data.questScope in ['COMMON', 'INDIVIDUAL']) &&
+             data.questDurationMinutes is int && data.questDurationMinutes >= 0 && data.questDurationMinutes <= 240 &&
+             data.approveUids is list && data.approveUids.size() <= 10 &&
+             (data.approveUids.size() == 0 || data.approveUids[0] is string) &&
+             data.rejectUids is list && data.rejectUids.size() <= 10 &&
+             (data.rejectUids.size() == 0 || data.rejectUids[0] is string) &&
+             data.requiredMajority is int && data.requiredMajority >= 1 && data.requiredMajority <= 10 &&
+             data.statements is list && data.statements.size() <= 20 &&
+             (data.statements.size() == 0 || data.statements[0] is string) &&
+             data.status in ['OPEN', 'APPROVED', 'REJECTED'] &&
+             data.executed is bool &&
+             isValidMemberUidsList(data.memberUids);
+    }
+
+    function isValidSquadMessage(data, squadId) {
+      return data.squadId == squadId &&
+             data.senderUid is string && data.senderUid.size() >= 1 && data.senderUid.size() <= 128 &&
+             data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 40 &&
+             data.senderAvatarId is string && data.senderAvatarId.size() >= 1 && data.senderAvatarId.size() <= 40 &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+             data.messageType in ['CHAT', 'PENALTY_LOG', 'VOTE_RESULT', 'LEADERSHIP_SHIFT', 'QUEST_COMPLETED'] &&
+             isValidMemberUidsList(data.memberUids);
+    }
+
+    // --- 1. Users Collection (Owner-Isolated) ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'username', 'avatarId', 'points', 'weeklyPoints', 'streakDays',
+                         'baselineScreenMinutes', 'dailyFocusGoalMinutes', 'primaryGoal',
+                         'todayScreenMinutes', 'todayDoomscrollMinutes', 'lastPenaltyDate',
+                         'weeklyScreenMinutes', 'badges', 'onboardingCompleted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'username', 'avatarId', 'squadId', 'points', 'weeklyPoints', 'streakDays',
+                         'baselineScreenMinutes', 'dailyFocusGoalMinutes', 'primaryGoal',
+                         'todayScreenMinutes', 'todayDoomscrollMinutes', 'lastPenaltyDate',
+                         'weeklyScreenMinutes', 'badges', 'onboardingCompleted', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidTimestampField(incoming().createdAt) &&
+                       isValidTimestampField(incoming().updatedAt) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestampField(incoming().updatedAt) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'username', 'avatarId', 'squadId', 'points', 'weeklyPoints', 'streakDays',
+                         'baselineScreenMinutes', 'dailyFocusGoalMinutes', 'primaryGoal',
+                         'todayScreenMinutes', 'todayDoomscrollMinutes', 'lastPenaltyDate',
+                         'weeklyScreenMinutes', 'badges', 'onboardingCompleted', 'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Daily screen logs subcollection (Owner-Isolated)
+      match /daily_logs/{dateKey} {
+        allow get: if isValidId(dateKey) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(dateKey) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'dateKey', 'userId', 'totalMinutes', 'doomscrollMinutes', 'focusMinutes',
+                           'questsCompleted', 'penalized', 'topApps', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'dateKey', 'userId', 'totalMinutes', 'doomscrollMinutes', 'focusMinutes',
+                           'questsCompleted', 'penalized', 'topApps', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestampField(incoming().createdAt) &&
+                         isValidTimestampField(incoming().updatedAt) &&
+                         isValidDailyScreenLog(incoming(), userId, dateKey);
+
+        allow update: if isValidId(dateKey) &&
+                         isOwner(userId) &&
+                         incoming().dateKey == existing().dateKey &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestampField(incoming().updatedAt) &&
+                         isValidDailyScreenLog(incoming(), userId, dateKey) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'totalMinutes', 'doomscrollMinutes', 'focusMinutes',
+                           'questsCompleted', 'penalized', 'topApps', 'updatedAt'
+                         ]);
+
+        allow delete: if isValidId(dateKey) && isOwner(userId);
+      }
+    }
+
+    // --- 2. Squad Invites (Lookup by exact 6-char invite code) ---
+    match /squad_invites/{inviteCode} {
+      allow get: if isSignedIn() && isValidId(inviteCode);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(inviteCode) &&
+                       inviteCode.size() == 6 &&
+                       incoming().keys().hasAll(['squadId', 'squadName', 'leaderUid', 'memberCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['squadId', 'squadName', 'leaderUid', 'memberCount', 'createdAt', 'updatedAt']) &&
+                       incoming().leaderUid == request.auth.uid &&
+                       incoming().memberCount == 1 &&
+                       isValidTimestampField(incoming().createdAt) &&
+                       isValidTimestampField(incoming().updatedAt) &&
+                       isValidSquadInvite(incoming()) &&
+                       existsAfter(/databases/$(database)/documents/squads/$(incoming().squadId));
+
+      allow update: if isSignedIn() &&
+                       isValidId(inviteCode) &&
+                       incoming().squadId == existing().squadId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestampField(incoming().updatedAt) &&
+                       isValidSquadInvite(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['squadName', 'leaderUid', 'memberCount', 'updatedAt']) &&
+                       exists(/databases/$(database)/documents/squads/$(existing().squadId)) &&
+                       (
+                         request.auth.uid in get(/databases/$(database)/documents/squads/$(existing().squadId)).data.memberUids ||
+                         request.auth.uid in getAfter(/databases/$(database)/documents/squads/$(existing().squadId)).data.memberUids
+                       );
+
+      allow delete: if false;
+    }
+
+    // --- 3. Global Squad Leaderboard (Non-PII Public Ranking) ---
+    match /leaderboard_squads/{squadId} {
+      allow get: if isSignedIn() && isValidId(squadId);
+      allow list: if isSignedIn() && resource.data.memberCount >= 1;
+
+      allow create: if isSignedIn() &&
+                       isValidId(squadId) &&
+                       incoming().keys().hasAll([
+                         'squadName', 'leaderUid', 'memberCount', 'totalPoints',
+                         'weeklyPoints', 'cycleNumber', 'crestId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'squadName', 'leaderUid', 'memberCount', 'totalPoints',
+                         'weeklyPoints', 'cycleNumber', 'crestId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().leaderUid == request.auth.uid &&
+                       isValidTimestampField(incoming().createdAt) &&
+                       isValidTimestampField(incoming().updatedAt) &&
+                       isValidLeaderboardSquad(incoming()) &&
+                       existsAfter(/databases/$(database)/documents/squads/$(squadId));
+
+      allow update: if isSignedIn() &&
+                       isValidId(squadId) &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestampField(incoming().updatedAt) &&
+                       isValidLeaderboardSquad(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'squadName', 'leaderUid', 'memberCount', 'totalPoints',
+                         'weeklyPoints', 'cycleNumber', 'crestId', 'updatedAt'
+                       ]) &&
+                       exists(/databases/$(database)/documents/squads/$(squadId)) &&
+                       (
+                         request.auth.uid in get(/databases/$(database)/documents/squads/$(squadId)).data.memberUids ||
+                         request.auth.uid in getAfter(/databases/$(database)/documents/squads/$(squadId)).data.memberUids
+                       );
+
+      allow delete: if false;
+    }
+
+    // --- 4. Squads Collection ---
+    match /squads/{squadId} {
+      allow get: if isSignedIn() && isValidId(squadId) &&
+                    (request.auth.uid in existing().memberUids || existing().memberCount < 10);
+      allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+      allow create: if isSignedIn() &&
+                       isValidId(squadId) &&
+                       incoming().keys().hasAll([
+                         'name', 'inviteCode', 'leaderUid', 'memberUids', 'memberCount',
+                         'totalPoints', 'weeklyPoints', 'cycleNumber', 'crestId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'name', 'inviteCode', 'leaderUid', 'memberUids', 'memberCount',
+                         'totalPoints', 'weeklyPoints', 'cycleNumber', 'crestId', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().leaderUid == request.auth.uid &&
+                       incoming().memberUids == [request.auth.uid] &&
+                       incoming().memberCount == 1 &&
+                       incoming().cycleNumber == 1 &&
+                       isValidTimestampField(incoming().createdAt) &&
+                       isValidTimestampField(incoming().updatedAt) &&
+                       isValidSquad(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(squadId) &&
+                       incoming().inviteCode == existing().inviteCode &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTimestampField(incoming().updatedAt) &&
+                       isValidSquad(incoming()) &&
+                       (
+                         // Action A: Current member updates points, cycle/leader rotation, or removes a member
+                         (
+                           request.auth.uid in existing().memberUids &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'name', 'leaderUid', 'memberUids', 'memberCount',
+                             'totalPoints', 'weeklyPoints', 'cycleNumber', 'updatedAt'
+                           ])
+                         ) ||
+                         // Action B: New user joins via valid inviteCode (enforces max 10 members)
+                         (
+                           !(request.auth.uid in existing().memberUids) &&
+                           existing().memberCount < 10 &&
+                           incoming().memberUids.size() == existing().memberUids.size() + 1 &&
+                           incoming().memberUids.hasAll(existing().memberUids) &&
+                           request.auth.uid in incoming().memberUids &&
+                           incoming().leaderUid == existing().leaderUid &&
+                           incoming().cycleNumber == existing().cycleNumber &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'memberUids', 'memberCount', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if false;
+
+      // 4a. Squad Members Subcollection
+      match /members/{memberUid} {
+        allow get: if isSignedIn() && isValidId(squadId) && isValidId(memberUid) &&
+                      request.auth.uid in existing().memberUids;
+        allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(squadId) &&
+                         isValidId(memberUid) &&
+                         request.auth.uid == memberUid &&
+                         incoming().keys().hasAll([
+                           'userId', 'squadId', 'username', 'avatarId', 'role', 'points',
+                           'weeklyPoints', 'streakDays', 'todayScreenMinutes', 'memberUids', 'joinedAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'squadId', 'username', 'avatarId', 'role', 'points',
+                           'weeklyPoints', 'streakDays', 'todayScreenMinutes', 'memberUids', 'joinedAt', 'updatedAt'
+                         ]) &&
+                         isValidTimestampField(incoming().joinedAt) &&
+                         isValidTimestampField(incoming().updatedAt) &&
+                         isValidSquadMember(incoming(), squadId, memberUid) &&
+                         exists(/databases/$(database)/documents/squads/$(squadId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/squads/$(squadId)).data.memberUids;
+
+        allow update: if isSignedIn() &&
+                         isValidId(squadId) &&
+                         isValidId(memberUid) &&
+                         incoming().userId == existing().userId &&
+                         incoming().squadId == existing().squadId &&
+                         incoming().joinedAt == existing().joinedAt &&
+                         isValidTimestampField(incoming().updatedAt) &&
+                         isValidSquadMember(incoming(), squadId, memberUid) &&
+                         (
+                           // Self updates stats or squad member updates points/role/memberUids on vote execution or join
+                           request.auth.uid in existing().memberUids ||
+                           request.auth.uid in get(/databases/$(database)/documents/squads/$(squadId)).data.memberUids
+                         ) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'username', 'avatarId', 'role', 'points', 'weeklyPoints',
+                           'streakDays', 'todayScreenMinutes', 'memberUids', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() &&
+                         isValidId(squadId) &&
+                         isValidId(memberUid) &&
+                         (
+                           request.auth.uid == memberUid ||
+                           request.auth.uid in existing().memberUids
+                         );
+      }
+
+      // 4b. Squad Quests Subcollection
+      match /quests/{questId} {
+        allow get: if isSignedIn() && isValidId(squadId) && isValidId(questId) &&
+                      request.auth.uid in existing().memberUids;
+        allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(squadId) &&
+                         isValidId(questId) &&
+                         incoming().keys().hasAll([
+                           'squadId', 'title', 'description', 'category', 'scope', 'pointValue',
+                           'durationMinutes', 'createdByUid', 'completedByUids', 'status',
+                           'memberUids', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'squadId', 'title', 'description', 'category', 'scope', 'assignedUid',
+                           'assignedName', 'pointValue', 'durationMinutes', 'createdByUid',
+                           'completedByUids', 'proofPhotoUri', 'status', 'memberUids', 'createdAt', 'updatedAt'
+                         ]) &&
+                         request.auth.uid in incoming().memberUids &&
+                         isValidTimestampField(incoming().createdAt) &&
+                         isValidTimestampField(incoming().updatedAt) &&
+                         isValidSquadQuest(incoming(), squadId) &&
+                         exists(/databases/$(database)/documents/squads/$(squadId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/squads/$(squadId)).data.memberUids;
+
+        allow update: if isSignedIn() &&
+                         isValidId(squadId) &&
+                         isValidId(questId) &&
+                         incoming().squadId == existing().squadId &&
+                         incoming().createdByUid == existing().createdByUid &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestampField(incoming().updatedAt) &&
+                         isValidSquadQuest(incoming(), squadId) &&
+                         (
+                           request.auth.uid in existing().memberUids ||
+                           request.auth.uid in get(/databases/$(database)/documents/squads/$(squadId)).data.memberUids
+                         ) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'completedByUids', 'proofPhotoUri', 'status', 'memberUids', 'updatedAt'
+                         ]);
+
+        allow delete: if isSignedIn() && isValidId(squadId) && isValidId(questId) &&
+                         request.auth.uid in existing().memberUids;
+      }
+
+      // 4c. Squad Proposals & Appeals Subcollection (Majority Vote + Terminal State Lock)
+      match /proposals/{proposalId} {
+        allow get: if isSignedIn() && isValidId(squadId) && isValidId(proposalId) &&
+                      request.auth.uid in existing().memberUids;
+        allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(squadId) &&
+                         isValidId(proposalId) &&
+                         incoming().keys().hasAll([
+                           'squadId', 'type', 'title', 'statement', 'proposerUid', 'proposerName',
+                           'pointsDelta', 'questDurationMinutes', 'approveUids', 'rejectUids',
+                           'requiredMajority', 'statements', 'status', 'executed', 'memberUids',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'squadId', 'type', 'title', 'statement', 'proposerUid', 'proposerName',
+                           'targetUid', 'targetName', 'pointsDelta', 'questCategory', 'questScope',
+                           'questDurationMinutes', 'approveUids', 'rejectUids', 'requiredMajority',
+                           'statements', 'status', 'executed', 'memberUids', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().proposerUid == request.auth.uid &&
+                         incoming().status == 'OPEN' &&
+                         incoming().executed == false &&
+                         request.auth.uid in incoming().memberUids &&
+                         isValidTimestampField(incoming().createdAt) &&
+                         isValidTimestampField(incoming().updatedAt) &&
+                         isValidSquadProposal(incoming(), squadId) &&
+                         exists(/databases/$(database)/documents/squads/$(squadId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/squads/$(squadId)).data.memberUids;
+
+        allow update: if isSignedIn() &&
+                         isValidId(squadId) &&
+                         isValidId(proposalId) &&
+                         incoming().squadId == existing().squadId &&
+                         incoming().proposerUid == existing().proposerUid &&
+                         incoming().type == existing().type &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTimestampField(incoming().updatedAt) &&
+                         isValidSquadProposal(incoming(), squadId) &&
+                         (
+                           (
+                             // Voting, adding supporting statement, or resolving while OPEN
+                             existing().status == 'OPEN' &&
+                             (
+                               request.auth.uid in existing().memberUids ||
+                               request.auth.uid in get(/databases/$(database)/documents/squads/$(squadId)).data.memberUids
+                             ) &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'approveUids', 'rejectUids', 'statements', 'status', 'executed', 'memberUids', 'updatedAt'
+                             ])
+                           ) ||
+                           (
+                             // Terminal state lock: once APPROVED or REJECTED, only memberUids sync is permitted
+                             existing().status != 'OPEN' &&
+                             incoming().status == existing().status &&
+                             incoming().executed == existing().executed &&
+                             request.auth.uid in get(/databases/$(database)/documents/squads/$(squadId)).data.memberUids &&
+                             incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt'])
+                           )
+                         );
+
+        allow delete: if false;
+      }
+
+      // 4d. Squad Chat & Activity Feed Messages Subcollection
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(squadId) && isValidId(messageId) &&
+                      request.auth.uid in existing().memberUids;
+        allow list: if isSignedIn() && request.auth.uid in resource.data.memberUids;
+
+        allow create: if isSignedIn() &&
+                         isValidId(squadId) &&
+                         isValidId(messageId) &&
+                         incoming().keys().hasAll([
+                           'squadId', 'senderUid', 'senderName', 'senderAvatarId',
+                           'text', 'messageType', 'memberUids', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'squadId', 'senderUid', 'senderName', 'senderAvatarId',
+                           'text', 'messageType', 'memberUids', 'createdAt'
+                         ]) &&
+                         incoming().senderUid == request.auth.uid &&
+                         request.auth.uid in incoming().memberUids &&
+                         isValidTimestampField(incoming().createdAt) &&
+                         isValidSquadMessage(incoming(), squadId) &&
+                         exists(/databases/$(database)/documents/squads/$(squadId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/squads/$(squadId)).data.memberUids;
+
+        allow update: if isSignedIn() &&
+                         isValidId(squadId) &&
+                         isValidId(messageId) &&
+                         incoming().squadId == existing().squadId &&
+                         incoming().senderUid == existing().senderUid &&
+                         incoming().text == existing().text &&
+                         incoming().createdAt == existing().createdAt &&
+                         request.auth.uid in get(/databases/$(database)/documents/squads/$(squadId)).data.memberUids &&
+                         isValidSquadMessage(incoming(), squadId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['memberUids']);
+
+        allow delete: if false;
+      }
+    }
+  }
+}

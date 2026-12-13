@@ -1,0 +1,90 @@
+<resources>
+    <string name="app_name">Detox Quest</string>
+
+    <string name="nav_home">होम</string>
+    <string name="nav_squad">स्क्वाड</string>
+    <string name="nav_focus">फ़ोकस</string>
+    <string name="nav_ranks">रैंक</string>
+    <string name="nav_profile">प्रोफ़ाइल</string>
+
+    <string name="auth_title">Detox Quest</string>
+    <string name="auth_subtitle">स्क्रीन-मुक्त अनुशासन को टीम क्वेस्ट में बदलें और डूमस्क्रॉलिंग को हराएं।</string>
+    <string name="auth_sign_in_google">Google से साइन इन करें</string>
+    <string name="auth_google_note">क्लाउड सिंक, बहुमत मतदान और वैश्विक रैंकिंग के लिए सुरक्षित Google साइन-इन।</string>
+    <string name="biometric_lock_title">Detox Quest अनलॉक करें</string>
+    <string name="biometric_lock_subtitle">अपने स्क्वाड और डेटा तक पहुँचने के लिए पहचान सत्यापित करें।</string>
+    <string name="biometric_unlock_button">बायोमेट्रिक से अनलॉक करें</string>
+    <string name="biometric_use_device_pin">डिवाइस पिन का उपयोग करें</string>
+
+    <string name="onboarding_title">अपनी डिटॉक्स प्रोफ़ाइल बनाएं</string>
+    <string name="onboarding_subtitle">साप्ताहिक स्क्रीन-टाइम सुधार ट्रैक करने के लिए अपनी दैनिक दिनचर्या सेट करें।</string>
+    <string name="onboarding_username_label">क्वेस्ट नाम</string>
+    <string name="onboarding_avatar_label">अवतार चुनें</string>
+    <string name="onboarding_baseline_label">औसत दैनिक स्क्रीन समय</string>
+    <string name="onboarding_focus_goal_label">दैनिक फ़ोकस लक्ष्य</string>
+    <string name="onboarding_primary_goal_label">मुख्य आदत लक्ष्य</string>
+    <string name="onboarding_usage_title">उपयोग एक्सेस अनुमति</string>
+    <string name="onboarding_usage_desc">2 घंटे की सीमा की तुलना में स्क्रीन समय मापने और डूमस्क्रॉलिंग ट्रैक करने के लिए आवश्यक।</string>
+    <string name="onboarding_grant_usage">अनुमति दें</string>
+    <string name="onboarding_usage_granted">अनुमति मिल गई</string>
+    <string name="onboarding_notif_title">दैनिक लक्ष्य और वोट अलर्ट</string>
+    <string name="onboarding_notif_desc">दैनिक रिमाइंडर और नए स्क्वाड वोट के लिए अलर्ट प्राप्त करें।</string>
+    <string name="onboarding_grant_notif">सूचनाएं चालू करें</string>
+    <string name="onboarding_finish">Detox Quest शुरू करें</string>
+
+    <string name="home_greeting">दैनिक डिटॉक्स पल्स</string>
+    <string name="home_screen_time_title">दैनिक स्क्रीन समय</string>
+    <string name="home_limit_label">2h (120m) सीमा</string>
+    <string name="home_doomscroll_alert">डूमस्क्रॉलिंग अलर्ट</string>
+    <string name="home_doomscroll_clear">कम विकर्षण क्षेत्र</string>
+    <string name="home_penalty_banner">2 घंटे की सीमा पार! -20 अंक काटे गए और स्क्वाड फ़ीड में दर्ज हुए।</string>
+    <string name="home_appeal_educational">अपील (शैक्षणिक उपयोग)</string>
+    <string name="home_active_quests">सक्रिय क्वेस्ट</string>
+    <string name="home_no_squad_title">स्क्वाड बनाएं या जुड़ें</string>
+    <string name="home_no_squad_desc">अधिकतम 10 दोस्तों के साथ टीम बनाएं और वैश्विक लीडरबोर्ड पर चढ़ें।</string>
+    <string name="home_go_to_squad">स्क्वाड हब खोलें</string>
+    <string name="home_usage_needed">लाइव स्क्रीन समय ट्रैक करने के लिए उपयोग एक्सेस दें।</string>
+
+    <string name="squad_tab_votes">वोट और अपील</string>
+    <string name="squad_tab_chat">स्क्वाड चैट</string>
+    <string name="squad_tab_members">सदस्य</string>
+    <string name="squad_create_title">स्क्वाड बनाएं</string>
+    <string name="squad_join_title">कोड से जुड़ें</string>
+    <string name="squad_invite_code">आमंत्रण कोड</string>
+    <string name="squad_propose_quest">क्वेस्ट प्रस्तावित करें</string>
+    <string name="squad_new_appeal">नई अपील / वोट</string>
+    <string name="squad_advance_cycle">साप्ताहिक चक्र मूल्यांकन</string>
+    <string name="squad_majority_rule">सख्त बहुमत (&gt;50%) आवश्यक। 50-50 टाई रद्द हो जाता है।</string>
+    <string name="squad_approve">स्वीकृत</string>
+    <string name="squad_reject">अस्वीकृत</string>
+    <string name="squad_add_statement">समर्थन बयान जोड़ें…</string>
+    <string name="squad_send_message">अपने स्क्वाड को प्रेरित करें…</string>
+
+    <string name="focus_title">डीप फ़ोकस स्टूडियो</string>
+    <string name="focus_subtitle">अतिरिक्त अंक पाने के लिए अध्ययन सत्र के दौरान स्क्रीन से दूर रहें।</string>
+    <string name="focus_start">शुरू करें</string>
+    <string name="focus_pause">रोकें</string>
+    <string name="focus_resume">जारी रखें</string>
+    <string name="focus_complete_now">पूर्ण करें</string>
+    <string name="focus_reset">रीसेट</string>
+
+    <string name="ranks_my_squad">मेरा स्क्वाड</string>
+    <string name="ranks_global_squads">वैश्विक स्क्वाड</string>
+    <string name="ranks_weekly_analysis">साप्ताहिक प्रगति विश्लेषण</string>
+    <string name="ranks_send_report">साप्ताहिक रिपोर्ट भेजें</string>
+    <string name="ranks_share_whatsapp">WhatsApp पर साझा करें</string>
+    <string name="ranks_export_pdf">PDF निर्यात करें</string>
+
+    <string name="profile_points">कुल अंक</string>
+    <string name="profile_streak">डिटॉक्स स्ट्रीक</string>
+    <string name="profile_badges">बैज</string>
+    <string name="settings_title">प्राथमिकताएं और सुरक्षा</string>
+    <string name="settings_dark_mode">थीम</string>
+    <string name="settings_language">भाषा</string>
+    <string name="settings_biometric">बायोमेट्रिक लॉक</string>
+    <string name="settings_notifications">सूचना सेटिंग्स</string>
+    <string name="settings_daily_reminder">दैनिक रिमाइंडर</string>
+    <string name="settings_vote_alerts">वोट और अपील अलर्ट</string>
+    <string name="settings_doomscroll_alerts">डूमस्क्रॉल अलर्ट</string>
+    <string name="settings_sign_out">साइन आउट</string>
+</resources>

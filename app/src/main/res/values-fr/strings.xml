@@ -1,0 +1,90 @@
+<resources>
+    <string name="app_name">Detox Quest</string>
+
+    <string name="nav_home">Accueil</string>
+    <string name="nav_squad">Équipe</string>
+    <string name="nav_focus">Focus</string>
+    <string name="nav_ranks">Classement</string>
+    <string name="nav_profile">Profil</string>
+
+    <string name="auth_title">Detox Quest</string>
+    <string name="auth_subtitle">Transformez la discipline sans écran en quête collective contre le doomscrolling.</string>
+    <string name="auth_sign_in_google">Se connecter avec Google</string>
+    <string name="auth_google_note">Utilise Google Sign-In sécurisé pour la synchronisation et les classements.</string>
+    <string name="biometric_lock_title">Déverrouiller Detox Quest</string>
+    <string name="biometric_lock_subtitle">Vérifiez votre identité pour accéder à votre équipe.</string>
+    <string name="biometric_unlock_button">Déverrouiller par biométrie</string>
+    <string name="biometric_use_device_pin">Utiliser le code de l’appareil</string>
+
+    <string name="onboarding_title">Créer votre profil Detox</string>
+    <string name="onboarding_subtitle">Définissez votre moyenne quotidienne pour suivre vos progrès chaque semaine.</string>
+    <string name="onboarding_username_label">Pseudo de quête</string>
+    <string name="onboarding_avatar_label">Choisir un avatar</string>
+    <string name="onboarding_baseline_label">Moyenne quotidienne d’écran</string>
+    <string name="onboarding_focus_goal_label">Objectif de focus quotidien</string>
+    <string name="onboarding_primary_goal_label">Objectif principal</string>
+    <string name="onboarding_usage_title">Accès aux statistiques d’utilisation</string>
+    <string name="onboarding_usage_desc">Permet de mesurer le temps d’écran vs la limite de 2h et détecter le doomscrolling.</string>
+    <string name="onboarding_grant_usage">Autoriser l’accès</string>
+    <string name="onboarding_usage_granted">Accès autorisé</string>
+    <string name="onboarding_notif_title">Alertes quotidiennes et votes</string>
+    <string name="onboarding_notif_desc">Recevez des rappels quotidiens et des alertes lors des votes d’équipe.</string>
+    <string name="onboarding_grant_notif">Activer les notifications</string>
+    <string name="onboarding_finish">Entrer dans Detox Quest</string>
+
+    <string name="home_greeting">Pouls Detox Quotidien</string>
+    <string name="home_screen_time_title">Temps d’écran</string>
+    <string name="home_limit_label">Limite 2h (120m)</string>
+    <string name="home_doomscroll_alert">Doomscrolling détecté</string>
+    <string name="home_doomscroll_clear">Zone sans distraction</string>
+    <string name="home_penalty_banner">Limite de 2h dépassée ! -20 pts déduits et publiés dans le fil.</string>
+    <string name="home_appeal_educational">Faire appel (Usage éducatif)</string>
+    <string name="home_active_quests">Quêtes actives</string>
+    <string name="home_no_squad_title">Rejoindre ou créer une équipe</string>
+    <string name="home_no_squad_desc">Collaborez jusqu’à 10 membres, votez les quêtes et grimpez au classement.</string>
+    <string name="home_go_to_squad">Ouvrir le Hub Équipe</string>
+    <string name="home_usage_needed">Autorisez l’accès aux statistiques pour suivre votre temps d’écran.</string>
+
+    <string name="squad_tab_votes">Votes et Appels</string>
+    <string name="squad_tab_chat">Discussion</string>
+    <string name="squad_tab_members">Membres</string>
+    <string name="squad_create_title">Créer une équipe</string>
+    <string name="squad_join_title">Rejoindre par code</string>
+    <string name="squad_invite_code">Code d’invitation</string>
+    <string name="squad_propose_quest">Proposer une quête</string>
+    <string name="squad_new_appeal">Nouvel appel / vote</string>
+    <string name="squad_advance_cycle">Évaluer le cycle hebdo</string>
+    <string name="squad_majority_rule">Majorité stricte (&gt;50%) requise. Égalité 50-50 rejetée.</string>
+    <string name="squad_approve">Approuver</string>
+    <string name="squad_reject">Rejeter</string>
+    <string name="squad_add_statement">Ajouter une déclaration…</string>
+    <string name="squad_send_message">Motivez votre équipe…</string>
+
+    <string name="focus_title">Studio Focus</string>
+    <string name="focus_subtitle">Restez loin des distractions pendant vos sessions d’étude.</string>
+    <string name="focus_start">Démarrer</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_resume">Reprendre</string>
+    <string name="focus_complete_now">Terminer</string>
+    <string name="focus_reset">Réinitialiser</string>
+
+    <string name="ranks_my_squad">Mon Équipe</string>
+    <string name="ranks_global_squads">Équipes Mondiales</string>
+    <string name="ranks_weekly_analysis">Analyse Hebdomadaire</string>
+    <string name="ranks_send_report">Envoyer le rapport</string>
+    <string name="ranks_share_whatsapp">Partager sur WhatsApp</string>
+    <string name="ranks_export_pdf">Exporter en PDF</string>
+
+    <string name="profile_points">Points totaux</string>
+    <string name="profile_streak">Série Detox</string>
+    <string name="profile_badges">Badges</string>
+    <string name="settings_title">Préférences et Sécurité</string>
+    <string name="settings_dark_mode">Apparence</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_biometric">Verrouillage biométrique</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_daily_reminder">Rappel quotidien</string>
+    <string name="settings_vote_alerts">Alertes de vote</string>
+    <string name="settings_doomscroll_alerts">Alertes doomscrolling</string>
+    <string name="settings_sign_out">Se déconnecter</string>
+</resources>

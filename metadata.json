@@ -1,0 +1,6 @@
+{
+  "name": "Detox Quest",
+  "description": "Gamified social habit and digital-detox app with squads, majority voting, focus timer, and weekly screen time analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

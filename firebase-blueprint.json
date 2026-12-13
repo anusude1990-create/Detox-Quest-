@@ -1,0 +1,254 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user's digital detox profile, baseline screen time, points, streak, and weekly stats.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "username": { "type": "string", "description": "Display username (2-30 chars)" },
+        "avatarId": { "type": "string", "description": "Selected avatar identifier" },
+        "squadId": { "type": "string", "description": "Optional current squad ID" },
+        "points": { "type": "integer", "description": "Total detox points" },
+        "weeklyPoints": { "type": "integer", "description": "Current cycle points" },
+        "streakDays": { "type": "integer", "description": "Consecutive detox streak days" },
+        "baselineScreenMinutes": { "type": "integer", "description": "Onboarding daily average screen time in minutes" },
+        "dailyFocusGoalMinutes": { "type": "integer", "description": "Daily focus goal in minutes" },
+        "primaryGoal": { "type": "string", "enum": ["STUDY", "FITNESS", "MINDFULNESS", "SLEEP"] },
+        "todayScreenMinutes": { "type": "integer", "description": "Today's tracked screen time in minutes" },
+        "todayDoomscrollMinutes": { "type": "integer", "description": "Today's social/entertainment screen time in minutes" },
+        "lastPenaltyDate": { "type": "string", "description": "ISO date yyyy-MM-dd when last 2h penalty applied" },
+        "weeklyScreenMinutes": { "type": "array", "description": "7-day daily screen time minutes" },
+        "badges": { "type": "array", "description": "Unlocked achievement badge IDs" },
+        "onboardingCompleted": { "type": "boolean", "description": "Whether onboarding completed" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "username", "avatarId", "points", "weeklyPoints", "streakDays",
+        "baselineScreenMinutes", "dailyFocusGoalMinutes", "primaryGoal",
+        "todayScreenMinutes", "todayDoomscrollMinutes", "lastPenaltyDate",
+        "weeklyScreenMinutes", "badges", "onboardingCompleted", "createdAt", "updatedAt"
+      ]
+    },
+    "DailyScreenLog": {
+      "title": "DailyScreenLog",
+      "description": "User's per-day screen time, doomscrolling, focus minutes, and penalty state.",
+      "type": "object",
+      "properties": {
+        "dateKey": { "type": "string", "description": "Date key yyyy-MM-dd" },
+        "userId": { "type": "string", "description": "Owner Firebase UID" },
+        "totalMinutes": { "type": "integer" },
+        "doomscrollMinutes": { "type": "integer" },
+        "focusMinutes": { "type": "integer" },
+        "questsCompleted": { "type": "integer" },
+        "penalized": { "type": "boolean" },
+        "topApps": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "dateKey", "userId", "totalMinutes", "doomscrollMinutes", "focusMinutes",
+        "questsCompleted", "penalized", "topApps", "createdAt", "updatedAt"
+      ]
+    },
+    "Squad": {
+      "title": "Squad",
+      "description": "Detox Squad with max 10 members and dynamic weekly leadership.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "inviteCode": { "type": "string" },
+        "leaderUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "memberCount": { "type": "integer" },
+        "totalPoints": { "type": "integer" },
+        "weeklyPoints": { "type": "integer" },
+        "cycleNumber": { "type": "integer" },
+        "crestId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "name", "inviteCode", "leaderUid", "memberUids", "memberCount",
+        "totalPoints", "weeklyPoints", "cycleNumber", "crestId", "createdAt", "updatedAt"
+      ]
+    },
+    "SquadInvite": {
+      "title": "SquadInvite",
+      "description": "Invite code lookup entry mapping 6-char invite code to squadId.",
+      "type": "object",
+      "properties": {
+        "squadId": { "type": "string" },
+        "squadName": { "type": "string" },
+        "leaderUid": { "type": "string" },
+        "memberCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["squadId", "squadName", "leaderUid", "memberCount", "createdAt", "updatedAt"]
+    },
+    "LeaderboardSquad": {
+      "title": "LeaderboardSquad",
+      "description": "Public non-PII squad ranking entry for Global Leaderboard.",
+      "type": "object",
+      "properties": {
+        "squadName": { "type": "string" },
+        "leaderUid": { "type": "string" },
+        "memberCount": { "type": "integer" },
+        "totalPoints": { "type": "integer" },
+        "weeklyPoints": { "type": "integer" },
+        "cycleNumber": { "type": "integer" },
+        "crestId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "squadName", "leaderUid", "memberCount", "totalPoints",
+        "weeklyPoints", "cycleNumber", "crestId", "createdAt", "updatedAt"
+      ]
+    },
+    "SquadMember": {
+      "title": "SquadMember",
+      "description": "Squad member summary for internal leaderboard and leadership calculation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "squadId": { "type": "string" },
+        "username": { "type": "string" },
+        "avatarId": { "type": "string" },
+        "role": { "type": "string", "enum": ["leader", "member"] },
+        "points": { "type": "integer" },
+        "weeklyPoints": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "todayScreenMinutes": { "type": "integer" },
+        "memberUids": { "type": "array" },
+        "joinedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId", "squadId", "username", "avatarId", "role", "points",
+        "weeklyPoints", "streakDays", "todayScreenMinutes", "memberUids", "joinedAt", "updatedAt"
+      ]
+    },
+    "SquadQuest": {
+      "title": "SquadQuest",
+      "description": "Habit quest (common or individual) approved for the squad.",
+      "type": "object",
+      "properties": {
+        "squadId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string", "enum": ["STUDY", "EXERCISE", "READING", "MEDITATION", "OUTDOOR_WALK", "SCREEN_FREE_SLEEP"] },
+        "scope": { "type": "string", "enum": ["COMMON", "INDIVIDUAL"] },
+        "assignedUid": { "type": "string" },
+        "assignedName": { "type": "string" },
+        "pointValue": { "type": "integer" },
+        "durationMinutes": { "type": "integer" },
+        "createdByUid": { "type": "string" },
+        "completedByUids": { "type": "array" },
+        "proofPhotoUri": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "ARCHIVED"] },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "squadId", "title", "description", "category", "scope", "pointValue",
+        "durationMinutes", "createdByUid", "completedByUids", "status", "memberUids",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "SquadProposal": {
+      "title": "SquadProposal",
+      "description": "Majority vote proposal or appeal (Add Quest, Educational Appeal, Remove Member, Adjust Points).",
+      "type": "object",
+      "properties": {
+        "squadId": { "type": "string" },
+        "type": { "type": "string", "enum": ["ADD_QUEST", "APPEAL_PENALTY", "REMOVE_MEMBER", "ADJUST_POINTS"] },
+        "title": { "type": "string" },
+        "statement": { "type": "string" },
+        "proposerUid": { "type": "string" },
+        "proposerName": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "targetName": { "type": "string" },
+        "pointsDelta": { "type": "integer" },
+        "questCategory": { "type": "string" },
+        "questScope": { "type": "string" },
+        "questDurationMinutes": { "type": "integer" },
+        "approveUids": { "type": "array" },
+        "rejectUids": { "type": "array" },
+        "requiredMajority": { "type": "integer" },
+        "statements": { "type": "array" },
+        "status": { "type": "string", "enum": ["OPEN", "APPROVED", "REJECTED"] },
+        "executed": { "type": "boolean" },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "squadId", "type", "title", "statement", "proposerUid", "proposerName",
+        "pointsDelta", "questDurationMinutes", "approveUids", "rejectUids",
+        "requiredMajority", "statements", "status", "executed", "memberUids",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "SquadMessage": {
+      "title": "SquadMessage",
+      "description": "Group chat message or automated squad activity log entry.",
+      "type": "object",
+      "properties": {
+        "squadId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderAvatarId": { "type": "string" },
+        "text": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["CHAT", "PENALTY_LOG", "VOTE_RESULT", "LEADERSHIP_SHIFT", "QUEST_COMPLETED"] },
+        "memberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "squadId", "senderUid", "senderName", "senderAvatarId",
+        "text", "messageType", "memberUids", "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-isolated user profile document."
+    },
+    "/users/{userId}/daily_logs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyScreenLog" },
+      "description": "Owner-isolated daily screen time & doomscrolling log."
+    },
+    "/squads/{squadId}": {
+      "schema": { "$ref": "#/entities/Squad" },
+      "description": "Squad root document with max 10 members."
+    },
+    "/squad_invites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/SquadInvite" },
+      "description": "Invite code lookup document for joining a squad."
+    },
+    "/leaderboard_squads/{squadId}": {
+      "schema": { "$ref": "#/entities/LeaderboardSquad" },
+      "description": "Global squad leaderboard entries."
+    },
+    "/squads/{squadId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/SquadMember" },
+      "description": "Squad member rankings and stats."
+    },
+    "/squads/{squadId}/quests/{questId}": {
+      "schema": { "$ref": "#/entities/SquadQuest" },
+      "description": "Active and archived habit quests for a squad."
+    },
+    "/squads/{squadId}/proposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/SquadProposal" },
+      "description": "Majority vote proposals and appeals with statements."
+    },
+    "/squads/{squadId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/SquadMessage" },
+      "description": "Squad group chat and activity feed logs."
+    }
+  }
+}
